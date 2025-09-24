@@ -1,0 +1,162 @@
+#include <WiFi.h>
+#include <WebServer.h>
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+
+// WiFi
+const char* ssid = "Be Kind Home";     
+const char* password = "Bekind.vn";    
+
+WebServer server(80);
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+
+// LED pins
+int led1 = 25;
+int led2 = 26;
+int led3 = 27;
+
+String localIP; 
+
+// ================= LCD =================
+void updateLCD(String line1, String line2) {
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print(line1.substring(0, 16));
+  lcd.setCursor(0, 1);
+  lcd.print(line2.substring(0, 16));
+}
+
+// ================= HTML giao diện =================
+void handleRoot() {
+  String html = R"rawliteral(
+  <!DOCTYPE html>
+  <html>
+  <head>
+    <meta charset="UTF-8">
+    <title>ESP32 LED Control</title>
+    <style>
+      body { font-family: Arial, sans-serif; text-align: center; background: #f4f4f4; }
+      h1 { color: #333; }
+      .card {
+        display: inline-block; background: #fff; padding: 20px; margin: 10px;
+        border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      }
+      button {
+        padding: 10px 20px; margin: 5px;
+        border: none; border-radius: 5px;
+        font-size: 16px; cursor: pointer;
+      }
+      .on { background: #4CAF50; color: white; }
+      .off { background: #f44336; color: white; }
+      .blink { background: #2196F3; color: white; }
+    </style>
+  </head>
+  <body>
+    <h1>ESP32 LED Control</h1>
+    <p><b>ESP32 IP: )rawliteral" + localIP + R"rawliteral(</b></p>
+
+    <div class="card">
+      <h3>LED 1 (GPIO25): <span id="led1state">)rawliteral" + String(digitalRead(led1) ? "ON" : "OFF") + R"rawliteral(</span></h3>
+      <a href="/led1/on"><button class="on">Bật đèn 1</button></a>
+      <a href="/led1/off"><button class="off">Tắt đèn 1</button></a>
+    </div>
+
+    <div class="card">
+      <h3>LED 2 (GPIO26): <span id="led2state">)rawliteral" + String(digitalRead(led2) ? "ON" : "OFF") + R"rawliteral(</span></h3>
+      <a href="/led2/on"><button class="on">Bật đèn 2</button></a>
+      <a href="/led2/off"><button class="off">Tắt đèn 2</button></a>
+    </div>
+
+    <div class="card">
+      <h3>LED 3 (GPIO27): <span id="led3state">)rawliteral" + String(digitalRead(led3) ? "ON" : "OFF") + R"rawliteral(</span></h3>
+      <a href="/led3/on"><button class="on">Bật đèn 3</button></a>
+      <a href="/led3/off"><button class="off">Tắt đèn 3</button></a>
+    </div>
+
+    <div class="card">
+      <h3>All LEDs</h3>
+      <a href="/all/on"><button class="on">Bật tất cả</button></a>
+      <a href="/all/off"><button class="off">Tắt tất cả</button></a>
+    </div>
+
+    <div class="card">
+      <h3>Blink LEDs</h3>
+      <a href="/blink"><button class="blink">Nhấp nháy</button></a>
+    </div>
+  </body>
+  </html>
+  )rawliteral";
+
+  server.send(200, "text/html; charset=UTF-8", html);
+}
+
+// ================= HANDLER LED =================
+void handleLed1On()  { digitalWrite(led1, HIGH); updateLCD("LED1 Control", "LED1: ON"); server.sendHeader("Location","/"); server.send(303); }
+void handleLed1Off() { digitalWrite(led1, LOW);  updateLCD("LED1 Control", "LED1: OFF"); server.sendHeader("Location","/"); server.send(303); }
+void handleLed2On()  { digitalWrite(led2, HIGH); updateLCD("LED2 Control", "LED2: ON"); server.sendHeader("Location","/"); server.send(303); }
+void handleLed2Off() { digitalWrite(led2, LOW);  updateLCD("LED2 Control", "LED2: OFF"); server.sendHeader("Location","/"); server.send(303); }
+void handleLed3On()  { digitalWrite(led3, HIGH); updateLCD("LED3 Control", "LED3: ON"); server.sendHeader("Location","/"); server.send(303); }
+void handleLed3Off() { digitalWrite(led3, LOW);  updateLCD("LED3 Control", "LED3: OFF"); server.sendHeader("Location","/"); server.send(303); }
+
+void handleAllLedOn()  { digitalWrite(led1, HIGH); digitalWrite(led2, HIGH); digitalWrite(led3, HIGH); updateLCD("All LEDs", "All: ON"); server.sendHeader("Location","/"); server.send(303); }
+void handleAllLedOff() { digitalWrite(led1, LOW); digitalWrite(led2, LOW); digitalWrite(led3, LOW); updateLCD("All LEDs", "All: OFF"); server.sendHeader("Location","/"); server.send(303); }
+
+void handleBlinkLeds() {
+  for (int i = 0; i < 5; i++) {
+    digitalWrite(led1, HIGH); digitalWrite(led2, LOW);  digitalWrite(led3, LOW);  delay(300);
+    digitalWrite(led1, LOW);  digitalWrite(led2, HIGH); digitalWrite(led3, LOW);  delay(300);
+    digitalWrite(led1, LOW);  digitalWrite(led2, LOW);  digitalWrite(led3, HIGH); delay(300);
+  }
+  digitalWrite(led1, LOW); digitalWrite(led2, LOW); digitalWrite(led3, LOW);
+  updateLCD("Blink LEDs", "Done");
+  server.sendHeader("Location","/"); 
+  server.send(303); 
+}
+
+// ================= SETUP =================
+void setup() {
+  pinMode(led1, OUTPUT);
+  pinMode(led2, OUTPUT);
+  pinMode(led3, OUTPUT);
+
+  Serial.begin(115200);
+
+  // LCD
+  Wire.begin(21, 22);
+  lcd.init();
+  lcd.backlight();
+  updateLCD("ESP32 LED Ctrl", "Connecting...");
+
+  // WiFi
+  WiFi.begin(ssid, password);
+  Serial.print("Connecting to WiFi");
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
+    Serial.print(".");
+  }
+  Serial.println("\nWiFi connected");
+  localIP = WiFi.localIP().toString();
+  Serial.print("ESP32 IP: ");
+  Serial.println(localIP);
+  updateLCD("WiFi Connected", localIP);
+
+  // Routes
+  server.on("/", handleRoot);
+  server.on("/led1/on", handleLed1On);
+  server.on("/led1/off", handleLed1Off);
+  server.on("/led2/on", handleLed2On);
+  server.on("/led2/off", handleLed2Off);
+  server.on("/led3/on", handleLed3On);
+  server.on("/led3/off", handleLed3Off);
+  server.on("/all/on", handleAllLedOn);
+  server.on("/all/off", handleAllLedOff);
+  server.on("/blink", handleBlinkLeds);
+
+  server.begin();
+  Serial.println("HTTP server started");
+}
+
+// ================= LOOP =================
+void loop() {
+  server.handleClient();
+}

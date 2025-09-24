@@ -1,0 +1,56 @@
+  <!DOCTYPE html>
+  <html>
+  <head>
+    <meta charset="UTF-8">
+    <title>ESP32 LED Control</title>
+    <style>
+      body { font-family: Arial, sans-serif; text-align: center; background: #f4f4f4; }
+      h1 { color: #333; }
+      .card {
+        display: inline-block; background: #fff; padding: 20px; margin: 10px;
+        border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      }
+      button {
+        padding: 10px 20px; margin: 5px;
+        border: none; border-radius: 5px;
+        font-size: 16px; cursor: pointer;
+      }
+      .on { background: #4CAF50; color: white; }
+      .off { background: #f44336; color: white; }
+      .blink { background: #2196F3; color: white; }
+    </style>
+  </head>
+  <body>
+    <h1>ESP32 LED Control</h1>
+    <p><b>ESP32 IP: )rawliteral" + localIP + R"rawliteral(</b></p>
+
+    <div class="card">
+      <h3>LED 1 (GPIO25): <span id="led1state">)rawliteral" + String(digitalRead(led1) ? "ON" : "OFF") + R"rawliteral(</span></h3>
+      <a href="/led1/on"><button class="on">Bật đèn 1</button></a>
+      <a href="/led1/off"><button class="off">Tắt đèn 1</button></a>
+    </div>
+
+    <div class="card">
+      <h3>LED 2 (GPIO26): <span id="led2state">)rawliteral" + String(digitalRead(led2) ? "ON" : "OFF") + R"rawliteral(</span></h3>
+      <a href="/led2/on"><button class="on">Bật đèn 2</button></a>
+      <a href="/led2/off"><button class="off">Tắt đèn 2</button></a>
+    </div>
+
+    <div class="card">
+      <h3>LED 3 (GPIO27): <span id="led3state">)rawliteral" + String(digitalRead(led3) ? "ON" : "OFF") + R"rawliteral(</span></h3>
+      <a href="/led3/on"><button class="on">Bật đèn 3</button></a>
+      <a href="/led3/off"><button class="off">Tắt đèn 3</button></a>
+    </div>
+
+    <div class="card">
+      <h3>All LEDs</h3>
+      <a href="/all/on"><button class="on">Bật tất cả</button></a>
+      <a href="/all/off"><button class="off">Tắt tất cả</button></a>
+    </div>
+
+    <div class="card">
+      <h3>Blink LEDs</h3>
+      <a href="/blink"><button class="blink">Nhấp nháy</button></a>
+    </div>
+  </body>
+  </html>

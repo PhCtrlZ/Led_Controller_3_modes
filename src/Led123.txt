@@ -1,0 +1,98 @@
+#include <Arduino.h>
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+
+// Khai báo LCD
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+
+// Khai báo chân LED
+const int led1 = 25;  // GPIO25
+const int led2 = 26;  // GPIO26
+const int led3 = 27;  // GPIO27
+
+void setup() {
+  Serial.begin(115200);
+  
+  // Khởi tạo LCD
+  Wire.begin(21, 22);
+  lcd.init();
+  lcd.backlight();
+  lcd.clear();
+  
+  // Cấu hình chân LED là OUTPUT
+  pinMode(led1, OUTPUT);
+  pinMode(led2, OUTPUT);
+  pinMode(led3, OUTPUT);
+  
+  // Tắt tất cả LED ban đầu
+  digitalWrite(led1, LOW);
+  digitalWrite(led2, LOW);
+  digitalWrite(led3, LOW);
+  
+  // Hiển thị thông báo khởi động
+  lcd.setCursor(0, 0);
+  lcd.print("LED Controller");
+  lcd.setCursor(0, 1);
+  lcd.print("Starting...");
+  delay(2000);
+}
+
+void loop() {
+  // --- BƯỚC 1: Bật LED 1 ---
+  digitalWrite(led1, HIGH);  // Bật LED 1
+  digitalWrite(led2, LOW);   // Tắt LED 2  
+  digitalWrite(led3, LOW);   // Tắt LED 3
+  
+  // Cập nhật LCD
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print("LED Status:");
+  lcd.setCursor(0, 1);
+  lcd.print("LED 1 running");
+  
+  delay(2000);  // Chờ 2 giây
+  
+  // --- BƯỚC 2: Bật LED 2 ---
+  digitalWrite(led1, LOW);   // Tắt LED 1
+  digitalWrite(led2, HIGH);  // Bật LED 2
+  digitalWrite(led3, LOW);   // Tắt LED 3
+  
+  // Cập nhật LCD
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print("LED Status:");
+  lcd.setCursor(0, 1);
+  lcd.print("LED 2 running");
+  
+  delay(2000);  // Chờ 2 giây
+  
+  // --- BƯỚC 3: Bật LED 3 ---
+  digitalWrite(led1, LOW);   // Tắt LED 1
+  digitalWrite(led2, LOW);   // Tắt LED 2
+  digitalWrite(led3, HIGH);  // Bật LED 3
+  
+  // Cập nhật LCD
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print("LED Status:");
+  lcd.setCursor(0, 1);
+  lcd.print("LED 3 running");
+  
+  delay(2000);  // Chờ 2 giây
+  
+  // --- BƯỚC 4: Tắt tất cả LED ---
+  digitalWrite(led1, LOW);
+  digitalWrite(led2, LOW);
+  digitalWrite(led3, LOW);
+  
+  // Cập nhật LCD
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print("LED Status:");
+  lcd.setCursor(0, 1);
+  lcd.print("All LEDs OFF");
+  
+  delay(2000);  // Chờ 2 giây
+  
+  // Sau đó lặp lại từ đầu
+}
